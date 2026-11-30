@@ -10,7 +10,7 @@ signal despawned
 ## Throw speed added on top of half the thrower's horizontal velocity.
 @export var throw_speed: float = 600.0
 ## Gravity applied while in flight. Set to 0 for a perfectly straight throw.
-@export var flight_gravity: float = 350.0
+@export var flight_gravity: float = 20.0
 ## Seconds before the spear despawns on its own.
 @export var lifetime: float = 3.0
 ## Damage dealt when the target's relative speed is zero.
@@ -20,6 +20,12 @@ signal despawned
 @export var speed_falloff: float = 90.0
 ## Physics layers the spear collides with: 1 = world props and players.
 @export var collision_mask_override: int = 1
+
+@export_group("Screen wrap")
+@export var wrap_horizontal: bool = true
+@export var wrap_vertical: bool = false
+## How far past the edge the spear must be before wrapping, in pixels.
+@export var wrap_margin: float = 8.0
 
 ## The player that threw the spear. Never damaged by its own spear.
 var thrower: Node2D
@@ -42,9 +48,31 @@ func _physics_process(delta: float) -> void:
 	velocity.y += flight_gravity * delta
 	global_position += velocity * delta
 	rotation = velocity.angle()
+	_wrap_around_screen()
 	_elapsed += delta
 	if _elapsed >= lifetime:
 		_despawn()
+
+
+## Matches the player's wrap behavior: teleport to the opposite edge when
+## the spear leaves the visible view (or custom bounds, if ever set).
+func _wrap_around_screen() -> void:
+	var view := Rect2()
+	var viewport := get_viewport()
+	if viewport != null:
+		view = viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
+	if view.size == Vector2.ZERO:
+		return
+	if wrap_horizontal:
+		if global_position.x < view.position.x - wrap_margin:
+			global_position.x = view.end.x + wrap_margin
+		elif global_position.x > view.end.x + wrap_margin:
+			global_position.x = view.position.x - wrap_margin
+	if wrap_vertical:
+		if global_position.y < view.position.y - wrap_margin:
+			global_position.y = view.end.y + wrap_margin
+		elif global_position.y > view.end.y + wrap_margin:
+			global_position.y = view.position.y - wrap_margin
 
 
 func _on_body_entered(body: Node2D) -> void:
