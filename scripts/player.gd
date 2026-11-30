@@ -225,7 +225,12 @@ func die() -> void:
 	is_dead = false
 	_invulnerable_timer = respawn_invulnerability
 	respawned.emit()
-	
+
+
+## True while the player can't be hurt (post-respawn invulnerability).
+func is_invulnerable() -> bool:
+	return _invulnerable_timer > 0.0
+
 func _update_invulnerability(delta: float) -> void:
 	_invulnerable_timer = maxf(_invulnerable_timer - delta, 0.0)
 	var blinking: bool = _invulnerable_timer > 0.0 and int(_invulnerable_timer * 16.0) % 2 == 0
@@ -250,8 +255,8 @@ func _spawn_burst() -> void:
 	burst.color = death_color
 	burst.emitting = true
 	get_tree().create_timer(burst.lifetime + 0.2).timeout.connect(burst.queue_free)
-		
-	
+
+
 func _wrap_around_screen() -> void:
 	var view: Rect2 = custom_wrap_bounds
 	if view.size == Vector2.ZERO:

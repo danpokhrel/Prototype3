@@ -369,11 +369,14 @@ func _test_knockback_both() -> void:
 func _test_death_respawn_both() -> void:
 	_p1.take_damage(9999.0, _p1.global_position)
 	_p2.take_damage(9999.0, _p2.global_position)
-	await _settle(2)
-	var ok1: bool = is_equal_approx(_p1_health, _p1.max_health) \
-		and _p1.global_position.distance_to(_p1.respawn_position) < 2.0
-	var ok2: bool = is_equal_approx(_p2_health, _p2.max_health) \
-		and _p2.global_position.distance_to(_p2.respawn_position) < 2.0
+	# Death is asynchronous: flash (~0.35s), vanish, respawn delay (~0.6s).
+	# Health and position only settle once the respawn finishes.
+	var ok1 := await _wait_until(func() -> bool:
+		return is_equal_approx(_p1_health, _p1.max_health) \
+			and _p1.global_position.distance_to(_p1.respawn_position) < 2.0, 90)
+	var ok2 := await _wait_until(func() -> bool:
+		return is_equal_approx(_p2_health, _p2.max_health) \
+			and _p2.global_position.distance_to(_p2.respawn_position) < 2.0, 90)
 	_check("death resets health and respawns both players", ok1 and ok2,
 		"p1 ok=%s p2 ok=%s" % [ok1, ok2])
 
@@ -417,11 +420,20 @@ func _release_all() -> void:
 ## view (teleporting outside it would trigger their screen wrap).
 func _place_both(p1_x: float, p2_x: float) -> void:
 	_release_all()
+	# A player killed in an earlier test respawns asynchronously and is
+	# invulnerable afterwards; wait that out so damage tests measure real hits.
+	await _wait_alive()
 	_p1.velocity = Vector2.ZERO
 	_p2.velocity = Vector2.ZERO
 	_p1.global_position = Vector2(p1_x, GROUND_Y)
 	_p2.global_position = Vector2(p2_x, GROUND_Y)
 	await _settle(8)
+
+
+func _wait_alive() -> void:
+	await _wait_until(func() -> bool:
+		return not _p1.is_dead and not _p2.is_dead \
+			and not _p1.is_invulnerable() and not _p2.is_invulnerable(), 180)
 
 
 func _reset_health_mins() -> void:
