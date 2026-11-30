@@ -1,0 +1,84 @@
+class_name ThrownSpear
+extends Area2D
+
+## A spear projectile thrown by a player. Flies in a straight line with
+## light gravity, damages the first thing it touches (momentum-based),
+## then despawns.
+
+signal despawned
+
+## Throw speed added on top of half the thrower's horizontal velocity.
+@export var throw_speed: float = 600.0
+## Gravity applied while in flight. Set to 0 for a perfectly straight throw.
+@export var flight_gravity: float = 350.0
+## Seconds before the spear despawns on its own.
+@export var lifetime: float = 3.0
+@export var minimum_impact_speed: float = 90.0
+@export var damage_per_speed: float = 0.05
+## Physics layers the spear collides with: 1 = world props and players.
+@export var collision_mask_override: int = 1
+
+## The player that threw the spear. Never damaged by its own spear.
+var thrower: Node2D
+## Full launch velocity. Set by the thrower before the spear enters the tree.
+var velocity: Vector2 = Vector2.ZERO
+
+var _elapsed: float = 0.0
+
+
+func _ready() -> void:
+	collision_layer = 0
+	collision_mask = collision_mask_override
+	body_entered.connect(_on_body_entered)
+	area_entered.connect(_on_area_entered)
+	# Start outside the thrower's body so it can't clip them on frame one.
+	global_position += velocity.normalized() * 20.0
+
+
+func _physics_process(delta: float) -> void:
+	velocity.y += flight_gravity * delta
+	global_position += velocity * delta
+	rotation = velocity.angle()
+	_elapsed += delta
+	if _elapsed >= lifetime:
+		_despawn()
+
+
+func _on_body_entered(body: Node2D) -> void:
+	_try_hit(body)
+
+
+func _on_area_entered(area: Area2D) -> void:
+	_try_hit(area)
+
+
+## Damages a target with take_damage() based on relative impact speed, then
+## despawns on anything it touches (including walls and the ground).
+func _try_hit(target: Node2D) -> void:
+	if thrower != null and (target == thrower or thrower.is_ancestor_of(target)):
+		return
+	var receiver: Node = target
+	if not receiver.has_method("take_damage") and target.get_parent() != null and target.get_parent().has_method("take_damage"):
+		receiver = target.get_parent()
+	if not receiver.has_method("take_damage"):
+		_despawn()
+		return
+
+	var target_velocity := Vector2.ZERO
+	if receiver is CharacterBody2D:
+		target_velocity = (receiver as CharacterBody2D).velocity
+	elif receiver is RigidBody2D:
+		target_velocity = (receiver as RigidBody2D).linear_velocity
+	var relative_velocity: Vector2 = velocity - target_velocity
+	var heading: Vector2 = velocity.normalized()
+	var impact_speed: float = maxf(0.0, relative_velocity.dot(heading))
+	if impact_speed < minimum_impact_speed:
+		_despawn()
+		return
+	receiver.call("take_damage", (impact_speed - minimum_impact_speed) * damage_per_speed, global_position)
+	_despawn()
+
+
+func _despawn() -> void:
+	despawned.emit()
+	queue_free()

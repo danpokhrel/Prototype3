@@ -2,19 +2,25 @@ class_name MomentumSpear
 extends Node2D
 
 ## Godot 4: attach as a child of the CharacterBody2D player.
-## Left mouse = thrust, right mouse = sweep. Actual collision velocity determines damage.
+## Per-player attack action = stab (thrust), throw action = hurl a
+## ThrownSpear projectile. Actual collision velocity determines damage.
+const THROWN_SPEAR_SCENE := preload("res://scenes/thrown_spear.tscn")
+
 @export var length: float = 68.0
 @export var thickness: float = 10.0
 @export var thrust_distance: float = 34.0
 @export var thrust_duration: float = 0.24
-@export var swing_duration: float = 0.34
-@export var swing_arc_degrees: float = 135.0
 @export var attack_cooldown: float = 0.12
 @export var minimum_impact_speed: float = 90.0
 @export var stab_damage_per_speed: float = 0.055
-@export var swing_damage_per_speed: float = 0.045
 ## Physics layers the spear can hit: 1 = world props, 2 = hittables.
 @export var collision_mask: int = 3
+
+@export_group("Input")
+## Attack action (stab). Set to the owning player's action, e.g. p1_attack.
+@export var input_attack: StringName = &"p1_attack"
+## Throw action. Set to the owning player's action, e.g. p1_throw.
+@export var input_throw: StringName = &"p1_throw"
 
 var _player: CharacterBody2D
 var _hit_area: Area2D
@@ -37,6 +43,9 @@ func _ready() -> void:
 		push_error("MomentumSpear must be a child of CharacterBody2D")
 		set_physics_process(false)
 		return
+	for action in [input_attack, input_throw]:
+		if not InputMap.has_action(action):
+			push_warning("MomentumSpear: input action '%s' doesn't exist in the Input Map" % action)
 	_hit_area = Area2D.new()
 	_hit_area.name = "HitArea"
 	_hit_area.collision_layer = 0
@@ -61,10 +70,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	if _mode == "" and _cooldown <= 0.0:
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if Input.is_action_just_pressed(input_attack):
 			_start_attack("stab")
-		elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-			_start_attack("swing")
+		elif Input.is_action_just_pressed(input_throw):
+			_throw()
 
 	if _mode == "":
 		var direction := Input.get_axis(
@@ -75,9 +84,9 @@ func _physics_process(delta: float) -> void:
 			_facing = direction
 		elif absf(_player.velocity.x) > 25.0:
 			_facing = signf(_player.velocity.x)
-			
+
 		rotation = 0.0 if _facing > 0.0 else PI
-			
+
 		_hit_area.position = Vector2.ZERO
 		_hit_shape.set_deferred("disabled", true)
 	else:
@@ -87,11 +96,6 @@ func _physics_process(delta: float) -> void:
 			#makes momentum the direction of stab (remove for player direction)
 			#rotation = 0.0 if _facing > 0.0 else PI
 			_hit_area.position.x = thrust_distance * sin(progress * PI)
-		else:
-			var start_angle: float = -deg_to_rad(swing_arc_degrees) * 0.5
-			var angle: float = lerpf(start_angle, -start_angle, progress)
-			rotation = (0.0 if _facing > 0.0 else PI) + angle * _facing
-			_hit_area.position = Vector2.ZERO
 		if progress >= 1.0:
 			_finish_attack()
 
@@ -101,11 +105,11 @@ func _physics_process(delta: float) -> void:
 	_previous_tip = current_tip
 	_ready_to_measure = true
 	_update_sprite()
-	
+
 func _start_attack(attack_type: String) -> void:
 	_mode = attack_type
 	_elapsed = 0.0
-	_duration = thrust_duration if attack_type == "stab" else swing_duration
+	_duration = thrust_duration
 	_already_hit.clear()
 	if absf(_player.velocity.x) > 25.0:
 		_facing = signf(_player.velocity.x)
@@ -115,6 +119,20 @@ func _finish_attack() -> void:
 	_mode = ""
 	_cooldown = attack_cooldown
 	_hit_shape.set_deferred("disabled", true)
+
+## Spawns a ThrownSpear at the tip, aimed in the facing direction.
+## Inherits half the player's horizontal velocity so throwing while
+## dashing or falling throws harder.
+func _throw() -> void:
+	_cooldown = attack_cooldown
+	var thrown_spear: ThrownSpear = THROWN_SPEAR_SCENE.instantiate()
+	thrown_spear.thrower = _player
+	thrown_spear.velocity = Vector2(
+		_facing * thrown_spear.throw_speed + _player.velocity.x * 0.5,
+		_player.velocity.y * 0.25
+	)
+	thrown_spear.global_position = _tip_world_position()
+	_player.get_parent().add_child(thrown_spear)
 
 func _tip_world_position() -> Vector2:
 	return _hit_area.to_global(Vector2(length, 0.0)) if _hit_area != null else global_position
@@ -144,15 +162,13 @@ func _try_hit(target: Node2D) -> void:
 		target_velocity = (receiver as RigidBody2D).linear_velocity
 	var relative_tip_velocity := _tip_velocity - target_velocity
 	var forward := Vector2.RIGHT.rotated(global_rotation)
-	var axial_speed := maxf(0.0, relative_tip_velocity.dot(forward))
-	var tangential_speed := absf(relative_tip_velocity.cross(forward))
-	var impact_speed: float = axial_speed if _mode == "stab" else tangential_speed
+	var impact_speed := maxf(0.0, relative_tip_velocity.dot(forward))
 	if impact_speed < minimum_impact_speed:
 		return
 	_already_hit[key] = true
-	var damage: float = (impact_speed - minimum_impact_speed) * (stab_damage_per_speed if _mode == "stab" else swing_damage_per_speed)
-	receiver.call("take_damage", damage)
-	
+	var damage: float = (impact_speed - minimum_impact_speed) * stab_damage_per_speed
+	receiver.call("take_damage", damage, global_position)
+
 func _update_sprite() -> void:
 	if _sprite == null:
 		return

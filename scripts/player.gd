@@ -1,6 +1,8 @@
 class_name Player
 extends CharacterBody2D
 
+const DamageNumber := preload("res://scripts/damage_number.gd")
+
 ## Joust-style movement: unlimited flapping, gravity, and heavy momentum.
 ## Speed builds slowly, barely bleeds off in the air, and carries into
 ## wall bounces and the dash.
@@ -8,6 +10,8 @@ extends CharacterBody2D
 signal flapped(flap_type: StringName)
 signal dashed(dash_type: StringName)
 signal landed(impact_speed: float)
+signal health_changed(health: float, max_health: float)
+signal died
 
 @export_group("Horizontal")
 @export var max_speed: float = 400.0
@@ -43,6 +47,11 @@ signal landed(impact_speed: float)
 @export var input_flap: StringName = &"jump"
 @export var input_dash: StringName = &"dash"
 
+@export_group("Combat")
+@export var max_health: float = 100.0
+## Knockback velocity added away from the damage source, scaled by damage taken.
+@export var damage_knockback: float = 25.0
+
 @export_group("Screen wrap")
 @export var wrap_horizontal: bool = true
 @export var wrap_vertical: bool = false
@@ -61,10 +70,13 @@ var respawn_position: Vector2
 
 var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
+var _health: float = 0.0
 
 
 func _ready() -> void:
 	respawn_position = global_position
+	_health = max_health
+	health_changed.emit(_health, max_health)
 	for action in [input_left, input_right, input_flap, input_dash]:
 		if not InputMap.has_action(action):
 			push_warning("%s: input action '%s' doesn't exist in the Input Map" % [name, action])
@@ -132,6 +144,21 @@ func _start_dash(direction: float) -> void:
 	dashed.emit(&"horizontal")
 
 
+## Reduces health and knocks the player away from the damage source.
+## Respawns (and refills health) when health reaches zero.
+func take_damage(damage: float, source_position: Vector2) -> void:
+	if damage <= 0.0:
+		return
+	_health = maxf(_health - damage, 0.0)
+	DamageNumber.spawn(damage, global_position + Vector2(0.0, -24.0))
+	health_changed.emit(_health, max_health)
+	var away := signf(global_position.x - source_position.x)
+	velocity.x += away * minf(damage * damage_knockback, 400.0)
+	velocity.y = minf(velocity.y, -120.0)
+	if _health <= 0.0:
+		die()
+
+
 func _check_death_tiles() -> void:
 	for i in get_slide_collision_count():
 		if get_slide_collision(i).get_collider() == death_tile_layer:
@@ -144,7 +171,10 @@ func die() -> void:
 	velocity = Vector2.ZERO
 	is_dashing = false
 	_dash_cooldown_timer = 0.0
-	
+	_health = max_health
+	health_changed.emit(_health, max_health)
+	died.emit()
+
 func _wrap_around_screen() -> void:
 	var view: Rect2 = custom_wrap_bounds
 	if view.size == Vector2.ZERO:

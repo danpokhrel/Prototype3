@@ -128,6 +128,8 @@ script = ExtResource("2_wlke7")
 length = 37.0
 thickness = 2.0
 thrust_distance = 46.0
+input_attack = &"p1_attack"
+input_throw = &"p1_throw"
 
 [node name="Sprite2D" type="Sprite2D" parent="Player/Spear" unique_id=540882295]
 position = Vector2(-7.999998, -1.999999)
@@ -167,6 +169,8 @@ script = ExtResource("2_wlke7")
 length = 37.0
 thickness = 2.0
 thrust_distance = 46.0
+input_attack = &"p2_attack"
+input_throw = &"p2_throw"
 
 [node name="Sprite2D" type="Sprite2D" parent="Player2/Spear" unique_id=35439881]
 position = Vector2(-7.999998, -1.999999)
