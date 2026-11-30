@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/pro2.tscn" id="1_game"]
+[ext_resource type="Script" path="res://scripts/test_bot.gd" id="2_bot"]
+
+[node name="TestMain" type="Node2D"]
+
+[node name="Game" parent="." instance=ExtResource("1_game")]
+
+[node name="TestBot" type="Node" parent="."]
+script = ExtResource("2_bot")
