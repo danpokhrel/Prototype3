@@ -1,8 +1,6 @@
 class_name Player
 extends CharacterBody2D
 
-const DamageNumber := preload("res://scripts/damage_number.gd")
-
 ## Joust-style movement: unlimited flapping, gravity, and heavy momentum.
 ## Speed builds slowly, barely bleeds off in the air, and carries into
 ## wall bounces and the dash.

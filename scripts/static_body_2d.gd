@@ -1,7 +1,5 @@
 extends StaticBody2D
 
-const DamageNumber := preload("res://scripts/damage_number.gd")
-
 @export var max_health: float = 100.0
 var health: float
 

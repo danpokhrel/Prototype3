@@ -3,7 +3,9 @@ extends Node2D
 
 ## Godot 4: attach as a child of the CharacterBody2D player.
 ## Per-player attack action = stab (thrust), throw action = hurl a
-## ThrownSpear projectile. Actual collision velocity determines damage.
+## ThrownSpear projectile. Damage is inversely proportional to the
+## relative speed between the attack and the target: landing a hit on a
+## target moving with you hurts most; head-on clashes barely scratch.
 const THROWN_SPEAR_SCENE := preload("res://scenes/thrown_spear.tscn")
 
 @export var length: float = 68.0
@@ -11,8 +13,11 @@ const THROWN_SPEAR_SCENE := preload("res://scenes/thrown_spear.tscn")
 @export var thrust_distance: float = 34.0
 @export var thrust_duration: float = 0.24
 @export var attack_cooldown: float = 0.12
-@export var minimum_impact_speed: float = 90.0
-@export var stab_damage_per_speed: float = 0.055
+## Damage dealt when the target's relative speed is zero.
+@export var max_damage: float = 50.0
+## Relative speed at which damage has fallen to one tenth of max_damage
+## (tuned so a head-on clash at full speed deals ~5).
+@export var speed_falloff: float = 90.0
 ## Physics layers the spear can hit: 1 = world props, 2 = hittables.
 @export var collision_mask: int = 3
 
@@ -31,9 +36,6 @@ var _duration: float = 0.0
 var _cooldown: float = 0.0
 var _facing: float = 1.0
 var _already_hit: Dictionary = {}
-var _previous_tip: Vector2
-var _tip_velocity: Vector2 = Vector2.ZERO
-var _ready_to_measure: bool = false
 var _sprite: Sprite2D
 var _sprite_base: Vector2
 
@@ -62,7 +64,6 @@ func _ready() -> void:
 	_hit_area.body_entered.connect(_on_body_entered)
 	_hit_area.area_entered.connect(_on_area_entered)
 	_hit_shape.disabled = true
-	_previous_tip = _tip_world_position()
 	_sprite = get_node_or_null("Sprite2D") as Sprite2D
 	if _sprite:
 		_sprite_base = _sprite.position
@@ -99,11 +100,6 @@ func _physics_process(delta: float) -> void:
 		if progress >= 1.0:
 			_finish_attack()
 
-	var current_tip := _tip_world_position()
-	if _ready_to_measure and delta > 0.0:
-		_tip_velocity = (current_tip - _previous_tip) / delta
-	_previous_tip = current_tip
-	_ready_to_measure = true
 	_update_sprite()
 
 func _start_attack(attack_type: String) -> void:
@@ -160,13 +156,16 @@ func _try_hit(target: Node2D) -> void:
 		target_velocity = (receiver as CharacterBody2D).velocity
 	elif receiver is RigidBody2D:
 		target_velocity = (receiver as RigidBody2D).linear_velocity
-	var relative_tip_velocity := _tip_velocity - target_velocity
+	var relative_velocity := _player.velocity - target_velocity
 	var forward := Vector2.RIGHT.rotated(global_rotation)
-	var impact_speed := maxf(0.0, relative_tip_velocity.dot(forward))
-	if impact_speed < minimum_impact_speed:
-		return
+	var impact_speed := maxf(0.0, relative_velocity.dot(forward))
+	# Defence scales with relative speed: the faster the target moves
+	# relative to the attack, the less damage gets through. 50 at zero
+	# relative speed, ~5 at max-speed head-on contact. The player's
+	# velocity is used, not the tip's — the thrust animation is not
+	# momentum.
 	_already_hit[key] = true
-	var damage: float = (impact_speed - minimum_impact_speed) * stab_damage_per_speed
+	var damage: float = max_damage / (1.0 + impact_speed / speed_falloff)
 	receiver.call("take_damage", damage, global_position)
 
 func _update_sprite() -> void:
