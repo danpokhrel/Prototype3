@@ -12,6 +12,8 @@ signal health_changed(health: float, max_health: float)
 signal died
 signal respawned
 
+const BLOOD_BURST_SCENE := preload("res://scenes/prefabs/blood_burst.tscn")
+
 @export_group("Death")
 ## Time spent frozen and flashing before the burst.
 @export var death_flash_time: float = 0.35
@@ -171,6 +173,7 @@ func take_damage(damage: float, source_position: Vector2) -> void:
 		return
 	_health = maxf(_health - damage, 0.0)
 	DamageNumber.spawn(damage, global_position + Vector2(0.0, -24.0))
+	_spawn_blood(damage, source_position)
 	health_changed.emit(_health, max_health)
 	var away := signf(global_position.x - source_position.x)
 	velocity.x += away * minf(damage * damage_knockback, 400.0)
@@ -235,6 +238,17 @@ func _update_invulnerability(delta: float) -> void:
 	_invulnerable_timer = maxf(_invulnerable_timer - delta, 0.0)
 	var blinking: bool = _invulnerable_timer > 0.0 and int(_invulnerable_timer * 16.0) % 2 == 0
 	modulate.a = 0.35 if blinking else _base_modulate.a
+
+
+## Sprays blood away from the hit's source. Used for stabs and thrown spears.
+func _spawn_blood(damage: float, source_position: Vector2) -> void:
+	var blood: BloodBurst = BLOOD_BURST_SCENE.instantiate()
+	get_parent().add_child(blood)
+	var away: Vector2 = (global_position - source_position).normalized()
+	if away == Vector2.ZERO:
+		away = Vector2.UP
+	blood.global_position = global_position - away * 6.0
+	blood.play(away, damage)
 
 
 func _spawn_burst() -> void:

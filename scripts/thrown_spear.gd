@@ -31,6 +31,8 @@ signal despawned
 var thrower: Node2D
 ## Full launch velocity. Set by the thrower before the spear enters the tree.
 var velocity: Vector2 = Vector2.ZERO
+## Damage multiplier from the throw charge. Set by the thrower.
+var damage_scale: float = 1.0
 
 var _elapsed: float = 0.0
 
@@ -106,7 +108,7 @@ func _try_hit(target: Node2D) -> void:
 	# Defence scales with relative speed: the faster the target moves
 	# relative to the spear, the less damage gets through. 50 at zero
 	# relative speed, ~5 at max-speed head-on contact.
-	var damage: float = max_damage / (1.0 + impact_speed / speed_falloff)
+	var damage: float = max_damage / (1.0 + impact_speed / speed_falloff) * damage_scale
 	receiver.call("take_damage", damage, global_position)
 	_despawn()
 

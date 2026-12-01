@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://c2enj8krddotd" path="res://assets/Robot player sprite.png" id="5_36sji"]
 [ext_resource type="Script" uid="uid://dgdexq5ux7m0s" path="res://scripts/animations.gd" id="6_g511s"]
 [ext_resource type="Texture2D" uid="uid://07ccptm63r87" path="res://assets/tileset berserk.png" id="7_wlke7"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/platform.tscn" id="8_platform"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0yrc4"]
 size = Vector2(57, 20)
@@ -201,3 +202,69 @@ tile_set = SubResource("TileSet_gxki5")
 [node name="DeathTileMap" type="TileMapLayer" parent="." unique_id=1280954358 groups=["death"]]
 tile_map_data = PackedByteArray("AAD4/+n/AAADAAIAAAD5/+n/AAADAAIAAAD6/+n/AAADAAIAAAD7/+n/AAADAAIAAAD8/+n/AAADAAIAAAD9/+n/AAADAAIAAAD+/+n/AAADAAIAAAD//+n/AAADAAIAAAAAAOn/AAADAAIAAAABAOn/AAADAAIAAAACAOn/AAADAAIAAAADAOn/AAADAAIAAAAEAOn/AAADAAIAAAAFAOn/AAADAAIAAAAGAOn/AAADAAIAAAAHAOn/AAADAAIAAAAIAOn/AAADAAIAAAAJAOn/AAADAAIAAAAKAOn/AAADAAIAAAALAOn/AAADAAIAAAAMAOn/AAADAAIAAAANAOn/AAADAAIAAAAOAOn/AAADAAIAAAAPAOn/AAADAAIAAAAQAOn/AAADAAIAAAARAOn/AAADAAIAAAASAOn/AAADAAIAAAATAOn/AAADAAIAAAAUAOn/AAADAAIAAAAVAOn/AAADAAIAAAAWAOn/AAADAAIAAAAXAOn/AAADAAIAAAAYAOn/AAADAAIAAAAZAOn/AAADAAIAAAAaAOn/AAADAAIAAAAbAOn/AAADAAIAAAAcAOn/AAADAAIAAAAdAOn/AAADAAIAAAAeAOn/AAADAAIAAAAfAOn/AAADAAIAAAAgAOn/AAADAAIAAAAhAOn/AAADAAIAAAAiAOn/AAADAAIAAAAjAOn/AAADAAIAAAAkAOn/AAADAAIAAAAlAOn/AAADAAIAAAD3/+n/AAADAAIAAAD2/+n/AAADAAIAAAD1/+n/AAADAAIAAAD0/+n/AAADAAIAAAAmAOn/AAADAAIAAAAnAOn/AAADAAIAAAAoAOn/AAADAAIAAAApAOn/AAADAAIAAAA=")
 tile_set = SubResource("TileSet_5gvjt")
+
+[node name="Arena" type="Node2D" parent="." unique_id=1071779787]
+
+[node name="Cover" type="Node2D" parent="Arena" unique_id=1915152021]
+
+[node name="CoverLeft" parent="Arena/Cover" unique_id=1750395535 instance=ExtResource("8_platform")]
+position = Vector2(40, -8)
+size = Vector2(16, 40)
+color = Color(0.168627, 0.184314, 0.290196, 1)
+one_way = false
+
+[node name="CoverRight" parent="Arena/Cover" unique_id=2095377782 instance=ExtResource("8_platform")]
+position = Vector2(440, -8)
+size = Vector2(16, 40)
+color = Color(0.168627, 0.184314, 0.290196, 1)
+one_way = false
+
+[node name="CenterBunker" parent="Arena/Cover" unique_id=939143062 instance=ExtResource("8_platform")]
+position = Vector2(240, 8)
+size = Vector2(72, 24)
+color = Color(0.168627, 0.184314, 0.290196, 1)
+one_way = false
+
+[node name="FloatBlockLeft" parent="Arena/Cover" unique_id=886595245 instance=ExtResource("8_platform")]
+position = Vector2(130, -150)
+size = Vector2(24, 24)
+color = Color(0.168627, 0.184314, 0.290196, 1)
+one_way = false
+
+[node name="FloatBlockRight" parent="Arena/Cover" unique_id=1071182375 instance=ExtResource("8_platform")]
+position = Vector2(350, -150)
+size = Vector2(24, 24)
+color = Color(0.168627, 0.184314, 0.290196, 1)
+one_way = false
+
+[node name="Ledges" type="Node2D" parent="Arena" unique_id=1964866745]
+
+[node name="LedgeLowLeft" parent="Arena/Ledges" unique_id=2037841031 instance=ExtResource("8_platform")]
+position = Vector2(20, -90)
+size = Vector2(110, 8)
+color = Color(0.352941, 0.482353, 1, 1)
+one_way = true
+
+[node name="LedgeLowRight" parent="Arena/Ledges" unique_id=2080834876 instance=ExtResource("8_platform")]
+position = Vector2(460, -90)
+size = Vector2(110, 8)
+color = Color(0.352941, 0.482353, 1, 1)
+one_way = true
+
+[node name="LedgeMid" parent="Arena/Ledges" unique_id=2084085030 instance=ExtResource("8_platform")]
+position = Vector2(240, -190)
+size = Vector2(150, 8)
+color = Color(0.352941, 0.482353, 1, 1)
+one_way = true
+
+[node name="LedgeHighLeft" parent="Arena/Ledges" unique_id=1542741956 instance=ExtResource("8_platform")]
+position = Vector2(-60, -260)
+size = Vector2(100, 8)
+color = Color(0.352941, 0.482353, 1, 1)
+one_way = true
+
+[node name="LedgeHighRight" parent="Arena/Ledges" unique_id=1322669166 instance=ExtResource("8_platform")]
+position = Vector2(540, -260)
+size = Vector2(100, 8)
+color = Color(0.352941, 0.482353, 1, 1)
+one_way = true
