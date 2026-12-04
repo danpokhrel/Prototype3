@@ -115,6 +115,7 @@ sources/0 = SubResource("TileSetAtlasSource_wlke7")
 [node name="Main" type="Node2D" unique_id=432426761]
 
 [node name="Player" parent="." unique_id=2066396715 instance=ExtResource("1_n1xcn")]
+modulate = Color(0, 0.32156864, 1, 1)
 position = Vector2(240, -48)
 dash_speed = 1000.0
 dash_duration = 0.5
@@ -152,7 +153,7 @@ animation = &"Walk"
 script = ExtResource("6_g511s")
 
 [node name="Player2" parent="." unique_id=1497428611 instance=ExtResource("1_n1xcn")]
-modulate = Color(0.28778407, 0.28778407, 0.28778407, 1)
+modulate = Color(0.9999996, 0.1744332, 0.28603417, 1)
 position = Vector2(349.055, -48)
 dash_speed = 1000.0
 dash_duration = 0.5
@@ -210,31 +211,31 @@ tile_set = SubResource("TileSet_5gvjt")
 [node name="CoverLeft" parent="Arena/Cover" unique_id=1750395535 instance=ExtResource("8_platform")]
 position = Vector2(40, -8)
 size = Vector2(16, 40)
-color = Color(0.168627, 0.184314, 0.290196, 1)
+color = Color(1, 1, 0, 1)
 one_way = false
 
 [node name="CoverRight" parent="Arena/Cover" unique_id=2095377782 instance=ExtResource("8_platform")]
 position = Vector2(440, -8)
 size = Vector2(16, 40)
-color = Color(0.168627, 0.184314, 0.290196, 1)
+color = Color(1, 1, 0, 1)
 one_way = false
 
 [node name="CenterBunker" parent="Arena/Cover" unique_id=939143062 instance=ExtResource("8_platform")]
 position = Vector2(240, 8)
 size = Vector2(72, 24)
-color = Color(0.168627, 0.184314, 0.290196, 1)
+color = Color(1, 1, 0, 1)
 one_way = false
 
 [node name="FloatBlockLeft" parent="Arena/Cover" unique_id=886595245 instance=ExtResource("8_platform")]
 position = Vector2(130, -150)
 size = Vector2(24, 24)
-color = Color(0.168627, 0.184314, 0.290196, 1)
+color = Color(1, 1, 0, 1)
 one_way = false
 
 [node name="FloatBlockRight" parent="Arena/Cover" unique_id=1071182375 instance=ExtResource("8_platform")]
 position = Vector2(350, -150)
 size = Vector2(24, 24)
-color = Color(0.168627, 0.184314, 0.290196, 1)
+color = Color(1, 1, 0, 1)
 one_way = false
 
 [node name="Ledges" type="Node2D" parent="Arena" unique_id=1964866745]
@@ -242,29 +243,24 @@ one_way = false
 [node name="LedgeLowLeft" parent="Arena/Ledges" unique_id=2037841031 instance=ExtResource("8_platform")]
 position = Vector2(20, -90)
 size = Vector2(110, 8)
-color = Color(0.352941, 0.482353, 1, 1)
-one_way = true
+color = Color(0.3529412, 1, 1, 1)
 
 [node name="LedgeLowRight" parent="Arena/Ledges" unique_id=2080834876 instance=ExtResource("8_platform")]
 position = Vector2(460, -90)
 size = Vector2(110, 8)
-color = Color(0.352941, 0.482353, 1, 1)
-one_way = true
+color = Color(0.3529412, 1, 1, 1)
 
 [node name="LedgeMid" parent="Arena/Ledges" unique_id=2084085030 instance=ExtResource("8_platform")]
 position = Vector2(240, -190)
 size = Vector2(150, 8)
-color = Color(0.352941, 0.482353, 1, 1)
-one_way = true
+color = Color(0.3529412, 1, 1, 1)
 
 [node name="LedgeHighLeft" parent="Arena/Ledges" unique_id=1542741956 instance=ExtResource("8_platform")]
 position = Vector2(-60, -260)
 size = Vector2(100, 8)
-color = Color(0.352941, 0.482353, 1, 1)
-one_way = true
+color = Color(0.3529412, 1, 1, 1)
 
 [node name="LedgeHighRight" parent="Arena/Ledges" unique_id=1322669166 instance=ExtResource("8_platform")]
 position = Vector2(540, -260)
 size = Vector2(100, 8)
-color = Color(0.352941, 0.482353, 1, 1)
-one_way = true
+color = Color(0.3529412, 1, 1, 1)
