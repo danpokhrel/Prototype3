@@ -117,13 +117,12 @@ sources/0 = SubResource("TileSetAtlasSource_wlke7")
 [node name="Player" parent="." unique_id=2066396715 instance=ExtResource("1_n1xcn")]
 modulate = Color(0, 0.32156864, 1, 1)
 position = Vector2(240, -48)
-max_speed = 300.0
-dash_speed = 750.0
-dash_duration = 0.5
+max_speed = 200.0
+dash_speed = 900.0
+dash_duration = 0.2
 input_left = &"p1_left"
 input_right = &"p1_right"
 input_flap = &"p1_jump"
-input_dash = &"p1_dash"
 
 [node name="Spear" type="Node2D" parent="Player" unique_id=120476572]
 script = ExtResource("2_wlke7")
@@ -156,13 +155,12 @@ script = ExtResource("6_g511s")
 [node name="Player2" parent="." unique_id=1497428611 instance=ExtResource("1_n1xcn")]
 modulate = Color(0.9999996, 0.1744332, 0.28603417, 1)
 position = Vector2(349.055, -48)
-max_speed = 300.0
-dash_speed = 750.0
-dash_duration = 0.5
+max_speed = 200.0
+dash_speed = 900.0
+dash_duration = 0.2
 input_left = &"p2_left"
 input_right = &"p2_right"
 input_flap = &"p2_jump"
-input_dash = &"p2_dash"
 
 [node name="Spear" type="Node2D" parent="Player2" unique_id=315739023]
 script = ExtResource("2_wlke7")

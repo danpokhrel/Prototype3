@@ -55,12 +55,13 @@ var _base_layer: int
 ## Gravity is off while dashing, so the dash travels straight.
 @export var dash_duration: float = 0.15
 @export var dash_cooldown: float = 0.8
+## Max time between two taps of the same direction to count as a dash.
+@export var double_tap_window: float = 0.25
 
 @export_group("Input")
 @export var input_left: StringName = &"move_left"
 @export var input_right: StringName = &"move_right"
 @export var input_flap: StringName = &"jump"
-@export var input_dash: StringName = &"dash"
 
 @export_group("Combat")
 @export var max_health: float = 100.0
@@ -87,12 +88,15 @@ var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
 var _health: float = 0.0
 
+var _last_tap_dir: float = 0.0
+var _tap_timer: float = 0.0
+
 
 func _ready() -> void:
 	respawn_position = global_position
 	_health = max_health
 	health_changed.emit(_health, max_health)
-	for action in [input_left, input_right, input_flap, input_dash]:
+	for action in [input_left, input_right, input_flap]:
 		if not InputMap.has_action(action):
 			push_warning("%s: input action '%s' doesn't exist in the Input Map" % [name, action])
 	_base_modulate = modulate
@@ -114,9 +118,12 @@ func _physics_process(delta: float) -> void:
 		_dash_timer -= delta
 		if _dash_timer <= 0.0:
 			is_dashing = false
-	if Input.is_action_just_pressed(input_dash) and _dash_cooldown_timer == 0.0 and not is_dashing:
-		_start_dash(direction)
-
+			
+	_tap_timer = maxf(_tap_timer - delta, 0.0)
+	var tap_dir: float = _read_double_tap()
+	if tap_dir != 0.0 and _dash_cooldown_timer == 0.0 and not is_dashing:
+		_start_dash(tap_dir)
+	
 	_move_horizontal(direction, was_grounded, delta)
 
 	# Gravity (off during a dash) and flap.
@@ -287,3 +294,21 @@ func _wrap_around_screen() -> void:
 			global_position.y = view.end.y + wrap_margin
 		elif global_position.y > view.end.y + wrap_margin:
 			global_position.y = view.position.y - wrap_margin
+			
+## Returns -1 or 1 on the second tap of the same direction inside the window,
+## otherwise 0. Holding a direction doesn't count: each tap is a new press.
+func _read_double_tap() -> float:
+	var tapped: float = 0.0
+	if Input.is_action_just_pressed(input_left):
+		tapped = -1.0
+	elif Input.is_action_just_pressed(input_right):
+		tapped = 1.0
+	if tapped == 0.0:
+		return 0.0
+	if tapped == _last_tap_dir and _tap_timer > 0.0:
+		_last_tap_dir = 0.0
+		_tap_timer = 0.0
+		return tapped
+	_last_tap_dir = tapped
+	_tap_timer = double_tap_window
+	return 0.0

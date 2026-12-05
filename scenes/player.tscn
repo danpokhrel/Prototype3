@@ -7,6 +7,7 @@
 size = Vector2(21, 21)
 
 [node name="Player" type="CharacterBody2D" unique_id=2066396715 groups=["player"]]
+collision_layer = 2
 script = ExtResource("1_script")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1457133639]
