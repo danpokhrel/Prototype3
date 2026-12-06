@@ -11,6 +11,7 @@ signal landed(impact_speed: float)
 signal health_changed(health: float, max_health: float)
 signal died
 signal respawned
+signal dodged
 
 const BLOOD_BURST_SCENE := preload("res://scenes/prefabs/blood_burst.tscn")
 
@@ -57,6 +58,11 @@ var _base_layer: int
 @export var dash_cooldown: float = 0.8
 ## Max time between two taps of the same direction to count as a dash.
 @export var double_tap_window: float = 0.25
+## Seconds at the start of a dash when incoming hits miss. Keep it shorter than dash_duration.
+@export var dash_invulnerability: float = 0.15
+## Window between dash and enemy attack. Increases multiplier for next hit.
+@export var counter_window: float = 10.0
+@export var counter_damage_multiplier: float = 1.5
 
 @export_group("Input")
 @export var input_left: StringName = &"move_left"
@@ -90,7 +96,8 @@ var _health: float = 0.0
 
 var _last_tap_dir: float = 0.0
 var _tap_timer: float = 0.0
-
+var _counter_timer: float = 0.0
+var _dash_iframes: float = 0.0
 
 func _ready() -> void:
 	respawn_position = global_position
@@ -114,6 +121,8 @@ func _physics_process(delta: float) -> void:
 
 	# Dash timers and start.
 	_dash_cooldown_timer = maxf(_dash_cooldown_timer - delta, 0.0)
+	_dash_iframes = maxf(_dash_iframes - delta, 0.0)
+	_counter_timer = maxf(_counter_timer - delta, 0.0)
 	if is_dashing:
 		_dash_timer -= delta
 		if _dash_timer <= 0.0:
@@ -169,6 +178,7 @@ func _start_dash(direction: float) -> void:
 	velocity.x = dash_direction * maxf(dash_speed, absf(velocity.x) if signf(velocity.x) == dash_direction else 0.0)
 	velocity.y = 0.0
 	dashed.emit(&"horizontal")
+	_dash_iframes = dash_invulnerability
 
 
 ## Reduces health and knocks the player away from the damage source.
@@ -177,6 +187,10 @@ func take_damage(damage: float, source_position: Vector2) -> void:
 	if is_dead or _invulnerable_timer > 0.0:
 		return
 	if damage <= 0.0:
+		return
+	if _dash_iframes > 0.0:
+		_counter_timer = counter_window
+		dodged.emit()
 		return
 	_health = maxf(_health - damage, 0.0)
 	DamageNumber.spawn(damage, global_position + Vector2(0.0, -24.0))
@@ -203,6 +217,8 @@ func die() -> void:
 		return
 	is_dead = true
 	is_dashing = false
+	_dash_iframes = 0.0
+	_counter_timer = 0.0
 	velocity = Vector2.ZERO
 	collision_layer = 0   # opponents' spears pass through you while you're dead
 	died.emit()
@@ -312,3 +328,9 @@ func _read_double_tap() -> float:
 	_last_tap_dir = tapped
 	_tap_timer = double_tap_window
 	return 0.0
+
+func take_counter_bonus() -> float:
+	if _counter_timer > 0.0:
+		_counter_timer = 0.0
+		return counter_damage_multiplier
+	return 1.0

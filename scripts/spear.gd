@@ -207,6 +207,8 @@ func _try_hit(target: Node2D) -> void:
 	# momentum.
 	_already_hit[key] = true
 	var damage: float = max_damage / (1.0 + impact_speed / speed_falloff)
+	if _player.has_method("take_counter_bonus"):
+		damage *= _player.take_counter_bonus()
 	receiver.call("take_damage", damage, global_position)
 
 ## Moves and tints the spear art to match the stab and the throw charge.

@@ -1,20 +1,22 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://d31vmwpuvms7f"]
 
-[ext_resource type="Script" path="res://scripts/thrown_spear.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://fslq18frlu8n" path="res://scripts/thrown_spear.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bk4hxytct01ad" path="res://assets/Spear.png" id="2_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_thrown"]
-size = Vector2(28.0, 6.0)
+size = Vector2(28, 6)
 
-[node name="ThrownSpear" type="Area2D"]
+[node name="ThrownSpear" type="Area2D" unique_id=1659240671]
+collision_mask = 3
 script = ExtResource("1_script")
+collision_mask_override = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1373526423]
 position = Vector2(10, 0)
 scale = Vector2(2.658693, 1.5550001)
 texture = ExtResource("2_sprite")
 offset = Vector2(9.42, 0)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1771638831]
 position = Vector2(14, 0)
 shape = SubResource("RectangleShape2D_thrown")
