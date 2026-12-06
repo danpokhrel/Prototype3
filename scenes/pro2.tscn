@@ -8,6 +8,19 @@
 [ext_resource type="Script" uid="uid://dgdexq5ux7m0s" path="res://scripts/animations.gd" id="6_g511s"]
 [ext_resource type="Texture2D" uid="uid://07ccptm63r87" path="res://assets/tileset berserk.png" id="7_wlke7"]
 [ext_resource type="PackedScene" path="res://scenes/prefabs/platform.tscn" id="8_platform"]
+[ext_resource type="Script" uid="uid://bq1x7n8v2m4kp" path="res://scripts/controls_screen.gd" id="16_controls"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_controls"]
+bg_color = Color(0.07, 0.08, 0.1, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.36, 0.4, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0yrc4"]
 size = Vector2(57, 20)
@@ -269,3 +282,170 @@ visible = false
 position = Vector2(540, -260)
 size = Vector2(100, 8)
 color = Color(0.3529412, 1, 1, 1)
+
+[node name="ControlsScreen" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 100
+script = ExtResource("16_controls")
+
+[node name="Dimmer" type="ColorRect" parent="ControlsScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.82)
+
+[node name="Center" type="CenterContainer" parent="ControlsScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ControlsScreen/Center"]
+custom_minimum_size = Vector2(1000, 0)
+theme_override_styles/panel = SubResource("StyleBoxFlat_controls")
+
+[node name="Margin" type="MarginContainer" parent="ControlsScreen/Center/Panel"]
+theme_override_constants/margin_left = 56
+theme_override_constants/margin_top = 44
+theme_override_constants/margin_right = 56
+theme_override_constants/margin_bottom = 44
+
+[node name="Content" type="VBoxContainer" parent="ControlsScreen/Center/Panel/Margin"]
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="Title" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content"]
+theme_override_font_sizes/font_size = 56
+text = "CONTROLS"
+horizontal_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="ControlsScreen/Center/Panel/Margin/Content"]
+theme_override_constants/separation = 100
+alignment = 1
+
+[node name="Player1" type="VBoxContainer" parent="ControlsScreen/Center/Panel/Margin/Content/Columns"]
+theme_override_constants/separation = 14
+
+[node name="Header" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1"]
+theme_override_colors/font_color = Color(0.2, 0.6, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "PLAYER 1"
+horizontal_alignment = 1
+
+[node name="Rows" type="GridContainer" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1"]
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="MoveAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Move"
+
+[node name="MoveKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "A / D"
+
+[node name="FlapAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Flap"
+
+[node name="FlapKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "W"
+
+[node name="DashAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Dash"
+
+[node name="DashKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "Double-tap A or D"
+
+[node name="StabAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Stab"
+
+[node name="StabKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "X"
+
+[node name="ThrowAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Throw"
+
+[node name="ThrowKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player1/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "Hold C, release"
+
+[node name="Player2" type="VBoxContainer" parent="ControlsScreen/Center/Panel/Margin/Content/Columns"]
+theme_override_constants/separation = 14
+
+[node name="Header" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2"]
+theme_override_colors/font_color = Color(1, 0.35, 0.4, 1)
+theme_override_font_sizes/font_size = 34
+text = "PLAYER 2"
+horizontal_alignment = 1
+
+[node name="Rows" type="GridContainer" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2"]
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="MoveAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Move"
+
+[node name="MoveKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "J / L"
+
+[node name="FlapAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Flap"
+
+[node name="FlapKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "I"
+
+[node name="DashAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Dash"
+
+[node name="DashKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "Double-tap J or L"
+
+[node name="StabAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Stab"
+
+[node name="StabKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "M"
+
+[node name="ThrowAction" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 28
+text = "Throw"
+
+[node name="ThrowKeys" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content/Columns/Player2/Rows"]
+theme_override_font_sizes/font_size = 28
+text = "Hold N, release"
+
+[node name="Hint" type="Label" parent="ControlsScreen/Center/Panel/Margin/Content"]
+theme_override_colors/font_color = Color(0.75, 0.78, 0.84, 1)
+theme_override_font_sizes/font_size = 26
+text = "Press any key to start"
+horizontal_alignment = 1
